@@ -1706,8 +1706,11 @@ async function submitExpense(){
   if(ne.shareWith.length===0){ alert(ne.isSubsidy?'受助對象至少需 1 人':'分攤對象至少需 1 人'); return; }
   const customPlan=!ne.isSubsidy&&ne.customShareMode?buildCustomSharePlan(ne.amount,ne.shareWith,ne.customShares,expensePreviewTransit(S.meeting),expensePreviewPriorOwed(S.meeting)):{valid:true,customShares:[]};
   if(!customPlan.valid){alert(customPlan.message);return;}
-  const expense={isSubsidy:ne.isSubsidy===true,item:ne.item.trim(),amount:amt,payer:ne.payer,shareWith:[...ne.shareWith],customShares:customPlan.customShares};
-  if(ne.isSubsidy) expense.subsidySource=ne.subsidySource==='external'?'external':'member';
+  const expense={item:ne.item.trim(),amount:amt,payer:ne.payer,shareWith:[...ne.shareWith],customShares:customPlan.customShares};
+  if(ne.isSubsidy){
+    expense.isSubsidy=true;
+    expense.subsidySource=ne.subsidySource==='external'?'external':'member';
+  }
   expenseSaving=true;
   const saveButton=document.getElementById('expenseSaveButton');
   if(saveButton){saveButton.disabled=true;saveButton.textContent='儲存中…';}
@@ -1721,8 +1724,12 @@ async function submitExpense(){
     }
     S.showAdd=false; S.editExpenseId=null; S.newExpense=null; render();
   }catch(err){
-    console.error('儲存花費失敗',err);
-    alert('儲存花費失敗（'+(err.code||'未知原因')+'），請檢查網絡後再試。');
+    const entryName=ne.isSubsidy?'資助':'花費';
+    console.error('儲存'+entryName+'失敗',err);
+    const reason=err.code==='permission-denied'
+      ?(ne.isSubsidy?'Firestore 拒絕寫入資助紀錄。請檢查此聚會是否已封存，以及資料庫規則是否允許 isSubsidy、subsidySource 欄位。':'Firestore 拒絕寫入花費紀錄。請檢查此聚會是否已封存及資料庫寫入規則。')
+      :'請檢查網絡後再試。';
+    alert('儲存'+entryName+'失敗（'+(err.code||'未知原因')+'）。'+reason+' 你的輸入已保留。');
   }finally{
     expenseSaving=false;
     const currentButton=document.getElementById('expenseSaveButton');

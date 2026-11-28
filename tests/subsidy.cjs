@@ -51,8 +51,14 @@ console.log('PASS: ordinary expenses, both subsidy sources, receiver balances, t
  S.newExpense={isSubsidy:true,subsidySource:'external',item:'資助',amount:'60',payer:'A',shareWith:['B','C'],customShareMode:false,pendingId:'subsidy',pendingCreatedAt:1};`);
  await run('submitExpense()');
  assert.equal(writes[0].data.isSubsidy,true);assert.equal(writes[0].data.amount,6000);assert.equal(writes[0].data.subsidySource,'external');
- run(`S.editExpenseId='subsidy';S.newExpense={isSubsidy:false,item:'普通花費',amount:'60',payer:'A',shareWith:['B','C'],customShareMode:false};`);
+ run(`S.editExpenseId=null;S.newExpense={isSubsidy:false,item:'普通花費',amount:'60',payer:'A',shareWith:['B','C'],customShareMode:false};`);
  await run('submitExpense()');
- assert.equal(writes[1].data.isSubsidy,false);
- console.log('PASS: create subsidy and convert saved subsidy to ordinary expense');
+ assert.equal(Object.hasOwn(writes[1].data,'isSubsidy'),false);
+ assert.equal(Object.hasOwn(writes[1].data,'subsidySource'),false);
+ const alerts=[];context.alert=message=>alerts.push(message);
+ run(`S.newExpense={isSubsidy:true,subsidySource:'external',item:'保留資助',amount:'60',payer:'A',shareWith:['B'],customShareMode:false,pendingId:'failed',pendingCreatedAt:1};window.fb.setDoc=async()=>{throw Object.assign(new Error('denied'),{code:'permission-denied'});};`);
+ await run('submitExpense()');
+ assert.match(alerts[0],/儲存資助失敗/);assert.match(alerts[0],/Firestore/);assert.match(alerts[0],/subsidySource/);
+ assert.equal(run('S.newExpense.item'),'保留資助');assert.equal(run('expenseSaving'),false);
+ console.log('PASS: subsidy fields, legacy ordinary-expense schema, permission error guidance and draft preservation');
 })().catch(e=>{console.error(e);process.exitCode=1;});
