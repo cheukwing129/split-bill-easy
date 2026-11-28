@@ -151,11 +151,12 @@ label{display:block;font-size:14px;font-weight:700;color:var(--app-ink-soft);mar
 .tab-icon svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #subsidySource{display:block;width:100%;min-height:48px;margin-bottom:12px;padding:10px 34px 10px 12px;border:1px solid var(--app-line);border-radius:12px;background-color:rgba(255,255,255,.8);color:var(--app-ink);font:inherit;font-size:16px;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%2368738f' stroke-width='1.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
 #subsidySource:focus-visible{outline:3px solid rgba(101,88,232,.3);outline-offset:2px}
-.actions-grid>.add-section:last-child{grid-column:1/-1}
-.actions-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:0 0 19px;align-items:start}
+.actions-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 19px;align-items:stretch}
+.add-form-panel{margin-bottom:19px}
 .add-section{min-width:0}
-.add-section-toggle{display:flex;align-items:center;justify-content:flex-start;gap:11px;width:100%;min-height:64px;margin:0;padding:13px 16px;border:1px solid rgba(255,255,255,.22);border-radius:17px;color:#fff;background:linear-gradient(135deg,#273253,#464477);text-align:left;font-family:inherit;font-size:16px;font-weight:750;line-height:1.25;box-shadow:0 10px 23px rgba(38,46,87,.15),inset 0 1px 0 rgba(255,255,255,.12)}
-.add-section:nth-child(2) .add-section-toggle{background:linear-gradient(135deg,#554caa,#766be0)}
+.add-section-toggle{display:flex;align-items:center;justify-content:center;gap:11px;min-width:0;width:100%;height:64px;min-height:64px;margin:0;padding:13px 16px;border:1px solid rgba(255,255,255,.22);border-radius:17px;color:#fff;background:linear-gradient(135deg,#273253,#464477);text-align:left;font-family:inherit;font-size:16px;font-weight:750;line-height:1.25;box-shadow:0 10px 23px rgba(38,46,87,.15),inset 0 1px 0 rgba(255,255,255,.12)}
+.actions-grid .add-section-toggle{background:linear-gradient(135deg,#554caa,#766be0)}
+.add-section-toggle>span:last-child{white-space:nowrap}
 .add-section-toggle:hover:not(:disabled){color:#fff;filter:brightness(1.08)}
 .add-section-toggle-icon{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border-radius:11px;color:#fff;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.18);font-size:21px;font-weight:450}
 .add-section-toggle-icon:empty{display:none}
@@ -328,8 +329,9 @@ label{display:block;font-size:14px;font-weight:700;color:var(--app-ink-soft);mar
   .meeting-heading-row{align-items:flex-start;flex-direction:column;gap:12px;margin:21px 0 17px}
   .meeting-stats{grid-template-columns:1fr 1fr}
   .stat-tile:first-child{grid-column:1/-1}
-  .actions-grid{grid-template-columns:1fr;gap:10px}
-  .add-section-toggle{min-height:58px}
+  .actions-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .add-section-toggle{flex-direction:column;gap:6px;height:84px;min-height:84px;padding:10px 4px;border-radius:14px;font-size:14px}
+  .add-section-toggle-icon{flex-basis:28px;width:28px;height:28px;border-radius:9px;font-size:19px}
   .people-card{padding:17px}
   .transfer-columns{grid-template-columns:1fr}
   .balance-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -1208,18 +1210,20 @@ async function archiveMeeting(){
 }
 
 function renderAddToggle(formId,title,expanded,action){
-  return '<button type="button" class="add-section-toggle" aria-expanded="'+(expanded?'true':'false')+'" aria-controls="'+formId+'" onclick="'+action+'"><span class="add-section-toggle-icon" aria-hidden="true">'+(expanded?'':'＋')+'</span><span>'+esc(title)+'</span></button>';
+  return '<button type="button" class="add-section-toggle" aria-expanded="'+(expanded?'true':'false')+'" aria-controls="'+formId+'" onclick="'+action+'"><span class="add-section-toggle-icon" aria-hidden="true">'+(expanded?'−':'＋')+'</span><span>'+esc(title)+'</span></button>';
 }
 function renderLedger(m){
   let html='';
   if(!m.archived){
-    html+='<div class="actions-grid">';
-    html+='<section class="add-section">'+renderAddToggle('participantAddForm','新增參加者',S.showAddPerson,'toggleAddParticipant()')+(S.showAddPerson?renderAddParticipantForm():'')+'</section>';
     const subsidyOpen=S.showAdd&&S.newExpense?.isSubsidy;
     const expenseOpen=S.showAdd&&!S.newExpense?.isSubsidy;
-    html+='<section class="add-section">'+renderAddToggle('expenseAddForm',S.editExpenseId&&expenseOpen?'編輯花費':'新增花費',expenseOpen,'toggleAdd(false)')+(expenseOpen?renderAddExpenseForm(m):'')+'</section>';
-    html+='<section class="add-section">'+renderAddToggle('subsidyAddForm',S.editExpenseId&&subsidyOpen?'編輯資助':'新增資助',subsidyOpen,'toggleAdd(true)')+(subsidyOpen?renderAddExpenseForm(m):'')+'</section>';
+    html+='<div class="actions-grid" role="group" aria-label="新增聚會資料">';
+    html+=renderAddToggle('participantAddForm','新增參加者',S.showAddPerson,'toggleAddParticipant()');
+    html+=renderAddToggle('expenseAddForm',S.editExpenseId&&expenseOpen?'編輯花費':'新增花費',expenseOpen,'toggleAdd(false)');
+    html+=renderAddToggle('subsidyAddForm',S.editExpenseId&&subsidyOpen?'編輯資助':'新增資助',subsidyOpen,'toggleAdd(true)');
     html+='</div>';
+    if(S.showAddPerson) html+='<div class="add-form-panel">'+renderAddParticipantForm()+'</div>';
+    if(S.showAdd) html+='<div class="add-form-panel">'+renderAddExpenseForm(m)+'</div>';
   }
   const peopleManageButton=m.archived?'':'<button class="btn-sm" type="button" onclick="togglePeople()">'+(S.showPeople?'收起管理':'管理名單')+'</button>';
   html+='<lumen-card variant="glass" glass="strong" class="people-card" role="region" aria-label="參加者"><div class="people-card-header"><div class="people-title">參加者 <span class="people-count">'+m.participants.length+' 人</span></div>'+peopleManageButton+'</div>';
