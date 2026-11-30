@@ -154,7 +154,7 @@ input::placeholder{color:hsl(var(--ink-muted))}
 .qr-frame img[hidden]{display:none}
 .share-qr-copy{width:100%}
 @media(max-width:960px){.shell{padding-inline:24px}.workspace-grid{gap:16px;grid-template-columns:minmax(0,1fr) minmax(290px,.8fr)}.card{padding:20px}.receipt{padding:24px}.adjust-grid{grid-template-columns:1fr}.adjust-box+.adjust-box{padding:16px 0 0;border-left:0;border-top:1px solid hsl(var(--line)/.65)}}
-@media(max-width:720px){.shell{max-width:560px;padding:16px 16px 32px}.topbar{gap:8px;margin-bottom:16px}.brand-group{gap:10px}.brand-name{display:none}.brand-divider{display:none}.topbar h1{font-size:20px}.header-actions{gap:6px}.action-btn{min-height:40px;padding-inline:10px;font-size:12px}.workspace-grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"entry" "adjust" "receipt" "history";grid-template-rows:auto;gap:12px}.card{padding:20px;border-radius:14px}.receipt{position:static;border-top-width:3px}.mobile-overview{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;padding:10px 4px;color:hsl(var(--ink-soft));font-size:13px}.mobile-overview strong{margin-left:6px;color:hsl(var(--ink));font-size:17px}.mobile-overview a{min-height:36px;display:inline-flex;align-items:center;color:hsl(var(--brand));font-weight:650;font-size:12px}.entry-heading{margin-bottom:16px}.amount-entry{min-height:72px}.amount-entry input{font-size:30px}.entry-actions .primary-btn{min-height:48px}.assign-heading{gap:4px}.assign-actions{gap:0}.assign-actions .text-btn{padding-inline:6px}.receipt-total strong{font-size:36px}.receipt-heading{margin-bottom:20px}.adjustments summary{padding:14px 16px;gap:8px}.adjust-summary{font-size:11px}.adjust-grid{padding:16px;gap:16px}.history-panel{padding-top:8px}.item-row{gap:8px;grid-template-columns:24px minmax(0,1fr) auto}.person-total-number{font-size:22px}.brand-mark{width:32px;height:32px}.status{margin-top:8px}}
+@media(max-width:720px){.shell{max-width:560px;padding:16px 16px 32px}.topbar{gap:8px;margin-bottom:16px}.brand-group{gap:10px}.brand-name{display:none}.brand-divider{display:none}.topbar h1{font-size:20px}.header-actions{gap:6px}.action-btn{min-height:40px;padding-inline:10px;font-size:12px}.workspace-grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"entry" "adjust" "receipt" "history";grid-template-rows:auto;gap:12px}.card{padding:20px;border-radius:14px}.receipt{position:static;border-top-width:3px}.mobile-overview{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;padding:10px 4px;color:hsl(var(--ink-soft));font-size:13px}.mobile-overview strong{margin-left:6px;color:hsl(var(--ink));font-size:17px}.mobile-overview button{min-height:36px;display:inline-flex;align-items:center;color:hsl(var(--brand));font-weight:650;font-size:12px}.entry-heading{margin-bottom:16px}.amount-entry{min-height:72px}.amount-entry input{font-size:30px}.entry-actions .primary-btn{min-height:48px}.assign-heading{gap:4px}.assign-actions{gap:0}.assign-actions .text-btn{padding-inline:6px}.receipt-total strong{font-size:36px}.receipt-heading{margin-bottom:20px}.adjustments summary{padding:14px 16px;gap:8px}.adjust-summary{font-size:11px}.adjust-grid{padding:16px;gap:16px}.history-panel{padding-top:8px}.item-row{gap:8px;grid-template-columns:24px minmax(0,1fr) auto}.person-total-number{font-size:22px}.brand-mark{width:32px;height:32px}.status{margin-top:8px}}
 @media(max-width:360px){.shell{padding-inline:12px}.topbar h1{font-size:18px}.card{padding:16px}.action-btn{padding-inline:8px}.assign-actions .text-btn{font-size:11px;padding-inline:5px}.amount-entry input::placeholder{font-size:17px}.adjustments summary{flex-wrap:wrap}.adjust-summary{flex-basis:calc(100% - 32px);order:3;text-align:left}.chevron{margin-left:auto}.person-total-number{font-size:20px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
 </style>
@@ -365,7 +365,7 @@ function renderActive(){
   const total=result.errors.length?'待修正':fmt(result.total);
   appEl.innerHTML='<main class="shell">'+modeHeader()+
     (isArchived?'<p class="warning" role="status">此餐單已封存，只能查看。</p>':'')+
-    '<div class="mobile-overview"><span>合計<strong>'+esc(total)+'</strong></span><a href="#personSummary">查看每人應付 ↓</a></div>'+
+    '<div class="mobile-overview"><span>合計<strong>'+esc(total)+'</strong></span><button type="button" class="text-btn" onclick="showPersonSummary()" aria-controls="personSummary">查看每人應付</button></div>'+
     '<div class="workspace-grid">'+
     '<lumen-card class="card entry-panel" role="region" aria-labelledby="entryTitle">'+
     (isArchived?'<h2 id="entryTitle">參加者</h2><div class="people-list">'+people.map(function(name){return '<span class="person-chip">'+esc(name)+'</span>';}).join('')+'</div>':
@@ -384,9 +384,16 @@ function renderActive(){
   if(state.bulkAction)appEl.querySelectorAll('button,input,select,summary').forEach(function(control){if(control.tagName==='SUMMARY')control.setAttribute('aria-disabled','true');else control.disabled=true;});
   if(focusId&&!state.bulkAction){const input=document.getElementById(focusId);if(input){input.focus({preventScroll:true});if(selection&&typeof input.setSelectionRange==='function')input.setSelectionRange(selection[0],selection[1]);}}
 }
+// Keep the hash route intact: fragment links would reopen/reset the dining session.
+function showPersonSummary(){
+  const summary=document.getElementById('personSummary');
+  if(!summary)return;
+  summary.focus({preventScroll:true});
+  summary.scrollIntoView({block:'start'});
+}
 function renderReceipt(people,result){
   const invalid=result.errors.length>0;
-  return '<aside id="personSummary" class="card receipt" aria-labelledby="summaryTitle"><div class="receipt-heading"><h2 id="summaryTitle">每人應付</h2><span>'+people.length+' 人</span></div><div class="receipt-total"><span>帳單合計 · '+state.items.length+' 筆餐點</span><strong>'+(invalid?'待修正':'<small>HK$</small>'+amountText(result.total))+'</strong></div>'+
+  return '<aside id="personSummary" tabindex="-1" class="card receipt" aria-labelledby="summaryTitle"><div class="receipt-heading"><h2 id="summaryTitle">每人應付</h2><span>'+people.length+' 人</span></div><div class="receipt-total"><span>帳單合計 · '+state.items.length+' 筆餐點</span><strong>'+(invalid?'待修正':'<small>HK$</small>'+amountText(result.total))+'</strong></div>'+
     (invalid?'<p class="warning" role="alert">'+esc(result.errors.join(' '))+'</p>':'')+
     '<div class="summary-breakdown"><div class="breakdown-line"><span>餐點小計</span><strong>'+fmt(result.subtotal)+'</strong></div>'+(result.serviceTotal?'<div class="breakdown-line"><span>服務費</span><strong>+'+fmt(result.serviceTotal)+'</strong></div>':'')+(result.discountTotal?'<div class="breakdown-line"><span>折扣</span><strong>−'+fmt(result.discountTotal)+'</strong></div>':'')+'</div>'+
     '<div class="person-totals">'+(people.length?people.map(function(name){
@@ -672,7 +679,7 @@ function showWriteError(action,error){
   if(error&&error.code==='permission-denied'){alert(action+'：Firestore Rules 尚未開放餐飲分單資料，請更新 Rules 後再試。');return;}
   alert(action+'，請檢查網絡後再試。');
 }
-Object.assign(window,{rememberSection,rememberParticipantDraft,clearAmountInput,clearDiningAmounts,clearAllParticipants,previewAmount,addParticipant,removeParticipant,togglePeopleManage,saveCurrentRoster,loadRosterIntoSession,saveAdjustment,saveDiscountAllocation,saveDiscountRecipient,selectAllAssignees,clearAssignees,toggleAssignee,saveItem,cancelItemEdit,editItem,removeItem,copyLink,openQr,closeQr,copyDiningLink});
+Object.assign(window,{showPersonSummary,rememberSection,rememberParticipantDraft,clearAmountInput,clearDiningAmounts,clearAllParticipants,previewAmount,addParticipant,removeParticipant,togglePeopleManage,saveCurrentRoster,loadRosterIntoSession,saveAdjustment,saveDiscountAllocation,saveDiscountRecipient,selectAllAssignees,clearAssignees,toggleAssignee,saveItem,cancelItemEdit,editItem,removeItem,copyLink,openQr,closeQr,copyDiningLink});
 window.addEventListener('hashchange',boot);
 boot();
 </script>
